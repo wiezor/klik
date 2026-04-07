@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Brainrot Clicker</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#241237">
+<link rel="stylesheet" href="style.css">
+  <script>
+    (function(d){
+      var s = d.createElement("script");
+      s.src = "./sdk.js";
+      s.async = true;
+      s.onerror = function(){
+        var fallback = d.createElement("script");
+        fallback.src = "https://sdk.games.s3.yandex.net/sdk.js";
+        fallback.async = true;
+        d.head.appendChild(fallback);
+      };
+      d.head.appendChild(s);
+    })(document);
+  </script>
+</head>
+<body>
+<div class="backdrop" id="backdrop"></div>
+
+<div class="topSheet" id="casinoSheet">
+  <div class="casinoWrap">
+    <div class="casinoPanel">
+      <div class="sheetHead">
+        <div>
+          <div class="sheetTitle" id="casinoTitle">🎰 КАЗИНО</div>
+          <div class="sheetSub" id="casinoSub">Камера едет вверх · слоты, колесо фортуны и рулетка</div>
+        </div>
+        <button class="sheetBtn" id="closeCasino">Закрыть</button>
+      </div>
+      <div class="casinoBody">
+        <div class="tabs" style="margin-top:0;">
+          <button class="tabBtn active casinoGameBtn" data-casino="slots" id="casinoTabSlots">Слоты</button>
+          <button class="tabBtn casinoGameBtn" data-casino="wheel" id="casinoTabWheel">Колесо</button>
+          <button class="tabBtn casinoGameBtn" data-casino="roulette" id="casinoTabRoulette">Рулетка</button>
+        </div>
+
+        <div class="casinoGame active" id="casino-slots" style="display:block;">
+          <div class="cardTitle" id="slotsTitle">Слоты на $</div>
+          <div class="note" id="slotsNote">3 одинаковых символа = x6. 2 одинаковых = x2. 🍀 иногда спасает.</div>
+          <div class="reels">
+            <div class="reel" id="r1">🍀</div>
+            <div class="reel" id="r2">💎</div>
+            <div class="reel" id="r3">🐸</div>
+          </div>
+          <div class="betRow">
+            <button class="betBtn" data-bet="25">$25</button>
+            <button class="betBtn" data-bet="100">$100</button>
+            <button class="betBtn" data-bet="500">$500</button>
+            <button class="betBtn" data-bet="2500">$2500</button>
+          </div>
+        </div>
+
+        <div class="casinoGame" id="casino-wheel" style="display:none;">
+          <div class="cardTitle" id="wheelTitle">🎡 Колесо фортуны</div>
+          <div class="note" id="wheelNote">Крути за ставку. Можно выбить x0, x1.5, x2, x3 или x5.</div>
+          <div class="reel" id="wheelResult" style="min-height:96px;margin:12px 0;">x?</div>
+          <div class="betRow">
+            <button class="betBtn wheelBet" data-wheel="50">$50</button>
+            <button class="betBtn wheelBet" data-wheel="250">$250</button>
+            <button class="betBtn wheelBet" data-wheel="1000">$1000</button>
+            <button class="betBtn wheelBet" data-wheel="5000">$5000</button>
+          </div>
+        </div>
+
+        <div class="casinoGame" id="casino-roulette" style="display:none;">
+          <div class="cardTitle" id="rouletteTitle">🎯 Рулетка</div>
+          <div class="note" id="rouletteNote">Красное/чёрное = x2. Зелёное = x14, но шанс очень маленький.</div>
+          <div class="reel" id="rouletteResult" style="min-height:96px;margin:12px 0;">●</div>
+          <div class="betRow">
+            <button class="betBtn rouletteBet" data-color="red" data-rbet="100">Красное $100</button>
+            <button class="betBtn rouletteBet" data-color="black" data-rbet="100">Чёрное $100</button>
+            <button class="betBtn rouletteBet" data-color="green" data-rbet="100">Зелёное $100</button>
+            <button class="betBtn rouletteBet" data-color="red" data-rbet="1000">Красное $1000</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottomSheet" id="shopSheet">
+  <div class="shopWrap">
+    <div class="shopPanel">
+      <div class="dragger"></div>
+      <div class="sheetHead">
+        <div class="shopHeaderLeft">
+          <div class="sheetTitle" id="shopTitle">МАГАЗИН БРЕЙНРОТОВ</div>
+          <div class="sheetSub" id="shopSub">Баланс остаётся виден · доход за клик и в секунду</div>
+        </div>
+        <div class="shopHeadRight">
+          <div class="shopBalancePill">💵 <span>Баланс</span> <strong id="shopBalanceValue">$0</strong></div>
+          <button class="sheetBtn" id="closeShop">Закрыть</button>
+        </div>
+      </div>
+      <div class="baseBanner"></div>
+      <div class="shopScroll" id="shopList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="cameraWorld" id="cameraWorld">
+<div class="app">
+  <div class="topbar">
+    <div class="moneyBox">
+      <div class="moneyMain" id="moneyLabel">$0</div>
+      <div class="moneySub" id="incomeLabel">+ $1 за клик · + $0.2/сек · Перерождений: 0</div>
+    </div>
+    <div class="floatingBtns"><button class="roundBtn casino" id="openCasino" title="Casino">🎰</button><button class="roundBtn" id="openDaily" title="Gifts">📅</button><button class="roundBtn" id="openSettings" title="Settings">⚙️</button></div>
+  </div>
+
+  <div class="hero">
+    <div class="stage" id="stage">
+      <div class="comboCounter" id="comboCounter"></div>
+      <img class="heroImg" id="heroImg" src="" alt="brainrot">
+    </div>
+    <div class="heroStats">
+      <div class="stat"><div class="label" id="labelActive">Активный</div><b id="heroName">—</b></div>
+      <div class="stat"><div class="label" id="labelClick">За клик</div><b id="clickValue">$1</b></div>
+      <div class="stat"><div class="label" id="labelAfk">AFK / сек</div><b id="afkValue">$0.2</b></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tabBtn active" data-tab="rebirth" id="tabRebirth">Перерождение</button>
+    <button class="tabBtn" type="button" id="openShopTab">Магазин</button>
+  </div>
+
+  <div class="panel active" id="panel-rebirth">
+    <div class="card">
+      <div class="cardTitle" id="rebirthTitle">♻️ Перерождение</div>
+      <div class="note" id="rebirthDesc">Когда накопишь <b id="rebirthNeed">$25000</b>, можно сделать перерождение. Деньги и покупки сбросятся, но ты получишь постоянный множитель ко всему доходу.</div>
+      <div class="miniRow">
+        <div class="stat"><div class="label" id="labelMultiplier">Множитель</div><b id="multValue">x1.00</b></div>
+        <div class="stat"><div class="label" id="labelRebirthCount">Перерождений</div><b id="rebirthCount">0</b></div>
+      </div>
+      <button class="rebirthBtn" id="rebirthBtn">Сделать перерождение</button>
+    </div>
+  </div>
+  <div class="miniRow" style="margin-top:12px;">
+    <button class="miniBtn" id="saveBtn">Сохранить</button>
+    <button class="miniBtn" id="resetBtn">Сброс</button>
+  </div>
+  <div class="miniRow">
+    <button class="miniBtn adBtn" id="rewardedAdBtn">🎁 Реклама x2 на 30 сек</button>
+    <button class="miniBtn cloudBtn" id="cloudLoginBtn">☁️ Войти и сохранить</button>
+  </div>
+</div>
+
+
+<div class="modalOverlay" id="dailyOverlay">
+  <div class="dailyModal">
+    <div class="dailyHead">
+      <div class="sheetTitle" id="dailyTitle">ПОДАРКИ ЗА ВРЕМЯ В ИГРЕ</div>
+      <button class="sheetBtn" id="closeDaily">Закрыть</button>
+    </div>
+    <div class="dailyBody">
+      <div class="sheetSub" style="margin-bottom:12px;" id="dailySub">Подарки за время в игре. Список листается вниз пальцем и колёсиком мыши.</div>
+      <div class="dailyGrid" id="dailyGrid"></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modalOverlay" id="settingsOverlay">
+  <div class="dailyModal settingsModal">
+    <div class="dailyHead">
+      <div class="sheetTitle" id="settingsTitle">Настройки</div>
+      <button class="sheetBtn" id="closeSettings">Закрыть</button>
+    </div>
+    <div class="dailyBody">
+      <div class="settingsSection"><div class="settingsItem"><div class="settingsItemText"><div class="settingsName" id="languageButtonLabel">Язык</div><div class="settingsNote" id="langSub">Если игра запущена на Яндекс Играх, язык по умолчанию берётся из SDK. Здесь можно переключить его вручную.</div></div><button class="sheetBtn" id="openLangList">Открыть</button></div></div>
+      <div class="settingsSection" style="margin-top:16px;">
+        <div class="settingsItem">
+          <div class="settingsItemText">
+            <div class="settingsName" id="bgMusicLabel">Громкость фона</div>
+            <div class="settingsNote" id="bgMusicSub">Музыка и атмосферный фон</div>
+          </div>
+          <input type="range" id="bgVolume" min="0" max="1" step="0.01" value="0.25">
+        </div>
+        <div class="settingsItem">
+          <div class="settingsItemText">
+            <div class="settingsName" id="sfxLabel">Громкость звуков</div>
+            <div class="settingsNote" id="sfxSub">Клики, казино, комбо</div>
+          </div>
+          <input type="range" id="sfxVolume" min="0" max="1" step="0.01" value="0.8">
+        </div>
+        <div class="settingsItem">
+          <div class="settingsItemText">
+            <div class="settingsName" id="masterLabel">Общая громкость</div>
+            <div class="settingsNote" id="masterSub">Влияет на все звуки игры</div>
+          </div>
+          <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modalOverlay" id="langOverlay">
+  <div class="dailyModal langModal">
+    <div class="dailyHead">
+      <div class="sheetTitle" id="langTitle">Языки</div>
+      <button class="sheetBtn" id="closeLang">Закрыть</button>
+    </div>
+    <div class="dailyBody">
+      <div class="sheetSub" style="margin-bottom:12px;" id="langOverlaySub">Если игра запущена на Яндекс Играх, язык по умолчанию берётся из SDK. Здесь можно переключить его вручную.</div>
+      <div class="langList" id="langList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="comboBanner" id="comboBanner"></div>
+<div class="toast" id="toast"></div>
+
+</div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
